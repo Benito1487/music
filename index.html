@@ -9,15 +9,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
-  <style>
-    .clip-duration-picker{display:flex;align-items:center;gap:14px;margin-top:18px;color:var(--muted);font-size:12px}
-    .clip-duration-picker select{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#191927;color:var(--text);font:inherit}
-    @media(max-width:560px){.clip-duration-picker{align-items:stretch;flex-direction:column;gap:8px}.clip-duration-picker select{width:100%}}
-    .volume-control{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:16px}.volume-control input{width:90px;accent-color:#a78bfa}
-    @media(max-width:560px){.volume-control input{width:65px}}
-    .youtube-player{left:-1000px;right:auto;bottom:0;opacity:0;pointer-events:none}
-    .game-duration-control{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:9px;white-space:nowrap}.game-duration-control select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#191927;color:var(--text);font:inherit}
-  </style>
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -27,6 +18,7 @@
       <span class="top-label"><span class="live-dot"></span> МУЗИЧНА ВІКТОРИНА</span>
       <button class="icon-btn" id="soundToggle" title="Увімкнути або вимкнути звук">🔊</button>
       <label class="volume-control" for="volumeControl" title="Гучність">🔉<input id="volumeControl" type="range" min="0" max="100" value="70" aria-label="Гучність"></label>
+      <button class="account-btn" id="accountBtn">Увійти</button>
     </div>
   </header>
 
@@ -40,6 +32,7 @@
           <div class="hero-buttons">
             <button class="primary-btn" id="startBtn">Почати гру <span>↗</span></button>
             <button class="secondary-btn" id="howBtn">Як грати?</button>
+            <button class="secondary-btn" id="resumeBtn" hidden>Продовжити гру</button>
           </div>
           <div class="hero-stats">
             <div><strong>4</strong><small>варіанти відповіді</small></div>
@@ -60,21 +53,19 @@
           <button class="category-card selected" data-category="all"><span class="category-emoji">🎧</span><span><b>Усе підряд</b><small>Мікс усіх жанрів</small></span><span class="card-arrow">↗</span></button>
           <button class="category-card" data-category="classic"><span class="category-emoji">🇺🇦</span><span><b>Класика</b><small>Пісні, що знають усі</small></span><span class="card-arrow">↗</span></button>
           <button class="category-card" data-category="game-other"><span class="category-emoji">🎮</span><span><b>Game OST / Other</b><small>Саундтреки з ігор та інше</small></span><span class="card-arrow">↗</span></button>
+          <button class="category-card" data-category="rap"><span class="category-emoji">🎤</span><span><b>Хіп-хоп / реп</b><small>Реп та хіп-хоп</small></span><span class="card-arrow">↗</span></button>
+          <button class="category-card" data-category="rock"><span class="category-emoji">🎸</span><span><b>Рок</b><small>Рок-хіти та саундтреки</small></span><span class="card-arrow">↗</span></button>
         </div>
       </section>
-      <div class="clip-duration-picker">
-        <label for="clipDuration">Тривалість прослуховування</label>
-        <select id="clipDuration">
-          <option value="3">3 секунди</option>
-          <option value="5">5 секунд</option>
-          <option value="10">10 секунд</option>
-          <option value="15" selected>15 секунд</option>
-          <option value="20">20 секунд</option>
-          <option value="25">25 секунд</option>
-          <option value="full">Повністю</option>
+      <div class="difficulty-picker">
+        <label for="difficulty">Складність гри</label>
+        <select id="difficulty">
+          <option value="hard">Складно — 5 сек · 100 балів</option>
+          <option value="medium" selected>Середньо — 10 сек · 75 балів</option>
+          <option value="easy">Легко — 15 сек · 50 балів</option>
         </select>
       </div>
-      <div class="disclaimer">Для гри потрібне підключення до інтернету: музика відтворюється через вбудований YouTube-плеєр.</div>
+      <div class="disclaimer">Для гри потрібне підключення до інтернету: музика відтворюється через вбудований YouTube-плеєр.<br>Увійди в профіль, щоб зберігати прогрес та історію ігор.</div>
     </section>
 
     <section id="gameScreen" class="screen">
@@ -85,15 +76,21 @@
           <div class="player-card">
             <div class="player-visual"><div class="vinyl"><div class="vinyl-label">♫</div></div><div class="sound-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
             <div class="player-info"><span class="eyebrow">ЗАГАДАНИЙ ТРЕК</span><h3>Таємна композиція</h3><p id="playerStatus">Натисни кнопку, щоб почати прослуховування</p>
-              <div class="player-controls"><button class="play-btn" id="playBtn">▶</button><label class="game-duration-control" for="gameClipDuration"><span>Фрагмент</span><select id="gameClipDuration"><option value="3">3 с</option><option value="5">5 с</option><option value="10">10 с</option><option value="15" selected>15 с</option><option value="20">20 с</option><option value="25">25 с</option><option value="full">Повністю</option></select></label><div class="track-progress"><div class="progress-meta"><span id="playState">ГОТОВИЙ ДО СТАРТУ</span><span id="timeLeft">0:15</span></div><div class="progress-track"><div id="progressFill"></div></div></div><button class="replay-btn" id="replayBtn" title="Прослухати ще раз">↻</button></div>
+              <div class="player-controls"><button class="play-btn" id="playBtn">▶</button><label class="game-difficulty-control" for="gameDifficulty"><span>Рівень</span><select id="gameDifficulty"><option value="hard">Складно · 5 с</option><option value="medium">Середньо · 10 с</option><option value="easy">Легко · 15 с</option></select><small id="difficultyHint"></small></label><div class="track-progress"><div class="progress-meta"><span id="playState">ГОТОВИЙ ДО СТАРТУ</span><span id="timeLeft">0:10</span></div><div class="progress-track"><div id="progressFill"></div></div></div><button class="replay-btn" id="replayBtn" title="Прослухати ще раз">↻</button></div>
             </div>
           </div>
-          <div class="answer-heading"><b>Обери правильну відповідь</b><span>+100 балів за правильну відповідь</span></div>
+          <div class="hint-controls">
+            <button class="hint-btn" id="genreHintBtn" type="button">Жанр −10 балів</button>
+            <button class="hint-btn" id="artistHintBtn" type="button">Виконавець −25 балів</button>
+            <span class="hint-cost-note">Кожну підказку можна використати раз за раунд. Штраф знімається одразу; рахунок може стати від'ємним.</span>
+          </div>
+          <p class="hint-reveal" id="hintReveal" aria-live="polite"></p>
+          <div class="answer-heading"><b>Обери правильну відповідь</b><span id="pointsPerAnswer">За правильну відповідь — 75 балів</span></div>
           <div class="answers" id="answers"></div>
           <div class="feedback" id="feedback" aria-live="polite"></div>
-          <div class="game-footer"><span>ПІДКАЗКА: УВАЖНО СЛУХАЙ МЕЛОДІЮ</span><button id="nextBtn" class="primary-btn next-btn" disabled>Наступна пісня <span>→</span></button></div>
+          <div class="game-footer"><span>УВАЖНО СЛУХАЙ МЕЛОДІЮ</span><button id="nextBtn" class="primary-btn next-btn" disabled>Наступна пісня <span>→</span></button></div>
         </div>
-        <aside class="side-panel"><div class="side-card"><span class="eyebrow">ТВОЯ ГРА</span><div class="big-score" id="sideScore">0</div><span class="muted">набрано балів</span><div class="side-divider"></div><div class="side-stat"><span>Правильні відповіді</span><b id="correctCount">0</b></div><div class="side-stat"><span>Поточний раунд</span><b id="sideRound">1</b></div><div class="side-stat"><span>Точність</span><b id="accuracy">—</b></div></div><div class="tip-card"><span>💡</span><div><b>Музична порада</b><p>Не поспішай! У тебе є 15 секунд, щоб упізнати мелодію.</p></div></div></aside>
+        <aside class="side-panel"><div class="side-card"><span class="eyebrow">ТВОЯ ГРА</span><div class="big-score" id="sideScore">0</div><span class="muted">набрано балів</span><div class="side-divider"></div><div class="side-stat"><span>Правильні відповіді</span><b id="correctCount">0</b></div><div class="side-stat"><span>Поточний раунд</span><b id="sideRound">1</b></div><div class="side-stat"><span>Точність</span><b id="accuracy">—</b></div></div>        <div class="tip-card streak-mascot" id="streakMascot" data-mood="idle" aria-live="polite"><span class="mascot-face" id="mascotFace" aria-hidden="true">😶</span><div class="mascot-copy"><span class="eyebrow">ТВІЙ НАСТРІЙ</span><b id="mascotMood">Чекаю на першу відповідь</b><small id="streakCount">Серія: 0</small></div></div></aside>
       </div>
     </section>
 
@@ -101,10 +98,62 @@
       <div class="result-card"><div class="result-icon">🏆</div><span class="eyebrow">ГРУ ЗАВЕРШЕНО</span><h2 id="resultTitle">Чудова гра!</h2><p id="resultText">Твій музичний результат</p><div class="result-score" id="finalScore">0</div><span class="muted">БАЛІВ</span><div class="result-stats"><div><b id="finalCorrect">0</b><small>Правильних</small></div><div><b id="finalTotal">0</b><small>Раундів</small></div><div><b id="finalAccuracy">0%</b><small>Точність</small></div></div><button class="primary-btn" id="againBtn">Зіграти ще раз ↗</button><button class="text-btn" id="homeBtn">Повернутися на головну</button></div>
     </section>
   </main>
-  <footer><span>♫ ВгадайПісню</span><span>Зроблено для гарного настрою 💙💛</span></footer>
+  <section class="youtube-player-section" aria-label="Вбудований YouTube-плеєр">
+    <span class="eyebrow">ПЛЕЄР YOUTUBE</span>
+    <div id="youtubePlayer" class="youtube-player" aria-label="Вбудований YouTube-плеєр"></div>
+  </section>
+  <footer><span>♫ ВгадайПісню</span><span>Зроблено для гарного настрою 💙💛</span><button class="text-btn admin-access-btn" id="adminAccessBtn" type="button">Адмін-вхід</button></footer>
 
-  <div id="howModal" class="modal hidden"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><span class="eyebrow">ТРИ ПРОСТІ КРОКИ</span><h2>Як грати?</h2><ol><li><b>Слухай.</b> Натисни ▶ і послухай фрагмент пісні.</li><li><b>Вгадуй.</b> Обери одну з чотирьох відповідей.</li><li><b>Перемагай.</b> Отримуй 100 балів за кожну правильну відповідь.</li></ol><p class="muted">У демоверсії 15 раундів. YouTube-плеєр залишається видимим відповідно до правил платформи.</p><button class="primary-btn" id="modalStart">Зрозуміло, граємо!</button></div></div>
-  <div id="youtubePlayer" class="youtube-player" aria-label="Вбудований YouTube-плеєр"></div>
+  <div id="howModal" class="modal hidden"><div class="modal-card"><button class="modal-close" id="closeModal">×</button><span class="eyebrow">ТРИ ПРОСТІ КРОКИ</span><h2>Як грати?</h2><ol><li><b>Слухай.</b> На складному рівні фрагмент триває 5 секунд, на середньому — 10, на легкому — 15.</li><li><b>Вгадуй.</b> Обери одну з чотирьох відповідей.</li><li><b>Набирай бали.</b> За правильну відповідь дається 100, 75 або 50 балів відповідно до рівня.</li></ol><p class="muted">Під час гри можна перейти лише на легший рівень. У демоверсії 15 раундів; YouTube-плеєр залишається видимим відповідно до правил платформи.</p><button class="primary-btn" id="modalStart">Зрозуміло, граємо!</button></div></div>
+  <div id="accountModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+    <div class="modal-card account-modal">
+      <button class="modal-close" id="accountClose" aria-label="Закрити">×</button>
+      <span class="eyebrow">ЛОКАЛЬНИЙ ПРОФІЛЬ</span>
+      <h2 id="accountTitle">Увійти</h2>
+      <form id="accountForm" class="stack-form">
+        <label for="accountUsername">Ім'я гравця</label>
+        <input id="accountUsername" name="username" autocomplete="username" minlength="3" maxlength="24" required>
+        <label for="accountPassword">Пароль</label>
+        <input id="accountPassword" name="password" type="password" autocomplete="current-password" minlength="6" required>
+        <button class="primary-btn" id="accountSubmit" type="submit">Увійти</button>
+      </form>
+      <button class="text-btn auth-mode-toggle" id="authModeToggle" type="button">Створити новий профіль</button>
+      <p class="form-message" id="accountMessage" aria-live="polite"></p>
+      <div id="profilePanel" class="profile-panel hidden">
+        <h3 id="profileName"></h3>
+        <div class="profile-stats">
+          <div><b id="profileMatches">0</b><small>ігор</small></div>
+          <div><b id="profileBest">0</b><small>рекорд</small></div>
+          <div><b id="profileAccuracy">—</b><small>точність</small></div>
+        </div>
+        <h3 class="history-title">Історія останніх ігор</h3>
+        <div id="profileHistory" class="history-list"></div>
+        <button class="secondary-btn logout-btn" id="logoutBtn" type="button">Вийти з профілю</button>
+      </div>
+      <p class="local-data-note">Дані цього демо зберігаються лише в цьому браузері. Це не справжній онлайн-акаунт.</p>
+    </div>
+  </div>
+  <div id="adminModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="modal-card admin-modal">
+      <button class="modal-close" id="adminClose" aria-label="Закрити">×</button>
+      <span class="eyebrow">ЛОКАЛЬНИЙ РЕЖИМ АДМІНІСТРАТОРА</span>
+      <h2 id="adminTitle">Доступ до адмін-панелі</h2>
+      <form id="adminCodeForm" class="stack-form">
+        <label id="adminCodeLabel" for="adminCodeInput">Код доступу</label>
+        <input id="adminCodeInput" type="password" autocomplete="new-password" minlength="8" required>
+        <button class="primary-btn" id="adminCodeSubmit" type="submit">Відкрити</button>
+      </form>
+      <p class="form-message" id="adminMessage" aria-live="polite"></p>
+      <section id="adminPanel" class="admin-panel hidden">
+        <div class="admin-summary"><b id="adminSongCount">0</b><span>пісень у каталозі</span></div>
+        <label class="admin-search-label" for="adminSearch">Пошук за назвою, виконавцем або жанром</label>
+        <input id="adminSearch" type="search" placeholder="Наприклад, Megalovania">
+        <p id="adminPreviewStatus" class="form-message" aria-live="polite">Обери трек, щоб прослухати його в YouTube-плеєрі.</p>
+        <div id="adminSongs" class="admin-song-list"></div>
+        <p class="local-data-note">Демо-код і доступ зберігаються в цьому браузері; це не захищає каталог на публічному сайті.</p>
+      </section>
+    </div>
+  </div>
   <script src="https://www.youtube.com/iframe_api"></script>
   <script src="script.js"></script>
 </body>
